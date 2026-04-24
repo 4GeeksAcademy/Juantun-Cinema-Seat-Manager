@@ -6,20 +6,55 @@ export type Sala = number[][];
 
 // Crea una sala vacia llena de 0 (asientos libres).
 export function inicializarSalaVacia(): Sala {
-  return Array.from({ length: FILAS }, () => Array(COLUMNAS).fill(0));
+  const sala: Sala = [];
+
+  for (let f = 0; f < FILAS; f++) {
+    const fila: number[] = [];
+    for (let c = 0; c < COLUMNAS; c++) {
+      fila.push(0);
+    }
+    sala.push(fila);
+  }
+
+  return sala;
+}
+
+// Crea una sala llena de 1 (asientos ocupados).
+export function inicializarSalaLlena(): Sala {
+  const sala: Sala = [];
+
+  for (let f = 0; f < FILAS; f++) {
+    const fila: number[] = [];
+    for (let c = 0; c < COLUMNAS; c++) {
+      fila.push(1);
+    }
+    sala.push(fila);
+  }
+
+  return sala;
 }
 
 // Imprime la sala en consola con indices de filas y columnas.
 // L = libre, X = ocupado.
 export function mostrarSala(sala: Sala): void {
-  const encabezadoColumnas = Array.from({ length: COLUMNAS }, (_, i) =>
-    String(i + 1).padStart(2, " ")
-  ).join(" ");
+  let encabezadoColumnas = "";
+  for (let c = 0; c < COLUMNAS; c++) {
+    encabezadoColumnas += String(c + 1).padStart(2, " ");
+    if (c < COLUMNAS - 1) {
+      encabezadoColumnas += " ";
+    }
+  }
 
   console.log("    " + encabezadoColumnas);
 
   for (let f = 0; f < FILAS; f++) {
-    const visualFila = sala[f].map((asiento) => (asiento === 1 ? " X" : " L")).join(" ");
+    let visualFila = "";
+    for (let c = 0; c < COLUMNAS; c++) {
+      visualFila += sala[f][c] === 1 ? " X" : " L";
+      if (c < COLUMNAS - 1) {
+        visualFila += " ";
+      }
+    }
     console.log(`F${String(f + 1).padStart(2, "0")} ${visualFila}`);
   }
 }
@@ -98,7 +133,17 @@ export function mostrarResumen(sala: Sala): void {
 
 // Crea una copia profunda sencilla de la sala para no compartir referencias.
 export function clonarSala(sala: Sala): Sala {
-  return sala.map((fila) => [...fila]);
+  const copia: Sala = [];
+
+  for (let f = 0; f < FILAS; f++) {
+    const filaCopia: number[] = [];
+    for (let c = 0; c < COLUMNAS; c++) {
+      filaCopia.push(sala[f][c]);
+    }
+    copia.push(filaCopia);
+  }
+
+  return copia;
 }
 
 // =========================
@@ -132,7 +177,7 @@ export function ejecutarEscenarios(): void {
 
   // Escenario 3: sala casi llena con asientos sueltos (sin contiguos).
   console.log("\n=== ESCENARIO 3: SALA CASI LLENA (SOLO ASIENTOS SUELTOS) ===");
-  const salaCasiLlena: Sala = Array.from({ length: FILAS }, () => Array(COLUMNAS).fill(1));
+  const salaCasiLlena = inicializarSalaLlena();
 
   // Se liberan asientos aislados para evitar pares contiguos horizontales.
   salaCasiLlena[0][0] = 0;
@@ -147,7 +192,7 @@ export function ejecutarEscenarios(): void {
 
   // Escenario 4: sala completamente llena.
   console.log("\n=== ESCENARIO 4: SALA COMPLETAMENTE LLENA ===");
-  const salaLlena = clonarSala(Array.from({ length: FILAS }, () => Array(COLUMNAS).fill(1)));
+  const salaLlena = clonarSala(inicializarSalaLlena());
   mostrarSala(salaLlena);
   mostrarResumen(salaLlena);
 }
